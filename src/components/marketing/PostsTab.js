@@ -304,6 +304,7 @@ function GenerateMediaModal({ post, onClose, onDone, addVideoJob, addImageJob })
   const [characters, setCharacters] = useState([]);
   const [charId, setCharId] = useState(post.character_id ? String(post.character_id) : '');
   const [script, setScript] = useState(post.script_text || '');
+  const [aspectRatio, setAspectRatio] = useState('landscape');
 
   const [err, setErr] = useState(null);
 
@@ -324,7 +325,7 @@ function GenerateMediaModal({ post, onClose, onDone, addVideoJob, addImageJob })
     if (!script.trim()) { setErr('יש להזין טקסט לאמירה'); return; }
     if (addVideoJob) {
       const label = `סרטון — ${post.content_type === 'chen_video' ? 'חן' : 'UGC'} #${post.id}`;
-      addVideoJob(post.id, label, { script_text: script.trim() });
+      addVideoJob(post.id, label, { script_text: script.trim(), aspect_ratio: aspectRatio });
     }
     onClose();
   };
@@ -395,6 +396,28 @@ function GenerateMediaModal({ post, onClose, onDone, addVideoJob, addImageJob })
                   <option key={c.id} value={c.id}>{c.name} ({c.provider})</option>
                 ))}
               </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">יחס גובה-רוחב</label>
+              <div className="flex rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden text-sm">
+                {[
+                  ['landscape', '16:9', 'פייסבוק / יוטיוב'],
+                  ['portrait',  '9:16', 'סטוריז / ריילס'],
+                  ['square',    '1:1',  'אינסטגרם'],
+                ].map(([val, ratio, hint]) => (
+                  <button key={val} type="button" onClick={() => setAspectRatio(val)}
+                    title={hint}
+                    className={`flex-1 py-1.5 transition-colors text-center ${aspectRatio === val
+                      ? 'bg-primary-600 text-white font-medium'
+                      : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600'}`}>
+                    {ratio}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-gray-400 mt-1">
+                {aspectRatio === 'landscape' ? '1280×720' : aspectRatio === 'portrait' ? '720×1280' : '1080×1080'}
+                {' '}· רלוונטי ל-HeyGen בלבד
+              </p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">טקסט לאמירה (script) *</label>
