@@ -5,7 +5,8 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const SERVICE_LEVEL_MAP = {
   none:       { label: 'ללא',     cls: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300' },
-  subscriber: { label: 'מנוי',    cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' },
+  basic:      { label: 'בסיסי',   cls: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300' },
+  subscriber: { label: 'פלוס',    cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' },
   premium:    { label: 'פרימיום', cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300' },
   vip:        { label: 'VIP',     cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' },
 };
@@ -431,7 +432,8 @@ const CustomerProfileModal = ({ show, onClose, customer, defaultTab = 'summary' 
                     <select value={form.service_level || 'none'} onChange={e => setForm(f => ({ ...f, service_level: e.target.value }))}
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm">
                       <option value="none">ללא</option>
-                      <option value="subscriber">מנוי</option>
+                      <option value="basic">בסיסי</option>
+                      <option value="subscriber">פלוס</option>
                       <option value="premium">פרימיום</option>
                       <option value="vip">VIP</option>
                     </select>

@@ -990,11 +990,13 @@ const Customers = () => {
                             customer.service_level === 'vip'        ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' :
                             customer.service_level === 'premium'    ? 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300' :
                             customer.service_level === 'subscriber' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' :
+                            customer.service_level === 'basic'      ? 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300' :
                             'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
                           }`}
                         >
                           <option value="none">ללא</option>
-                          <option value="subscriber">מנוי</option>
+                          <option value="basic">בסיסי</option>
+                          <option value="subscriber">פלוס</option>
                           <option value="premium">פרימיום</option>
                           <option value="vip">VIP</option>
                         </select>
