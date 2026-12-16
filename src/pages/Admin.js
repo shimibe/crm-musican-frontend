@@ -1581,6 +1581,56 @@ const Admin = () => {
             </div>
 
             <div>
+              <h3 className="text-lg font-semibold mb-1 text-gray-800 dark:text-gray-200">מחירי מנויים</h3>
+              <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
+                משמשים לחישוב ההכנסה החודשית המשוערת בדשבורד. מנוי שנתי מחושב כמחיר השנתי חלקי 12.
+              </p>
+              <div className="max-w-xl overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-gray-600 dark:text-gray-400">
+                      <th className="text-right font-medium pb-2">מנוי</th>
+                      <th className="text-right font-medium pb-2 px-2">חודשי (₪ לחודש)</th>
+                      <th className="text-right font-medium pb-2 px-2">שנתי (₪ לשנה)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      { key: 'basic', label: 'בסיסי' },
+                      { key: 'subscriber', label: 'פלוס' },
+                      { key: 'premium', label: 'פרימיום' },
+                      { key: 'vip', label: 'VIP' },
+                    ].map(({ key, label }) => (
+                      <tr key={key}>
+                        <td className="py-1.5 text-gray-800 dark:text-gray-200 font-medium">{label}</td>
+                        {['monthly', 'yearly'].map(cycle => (
+                          <td key={cycle} className="py-1.5 px-2">
+                            <input
+                              type="number"
+                              min="0"
+                              value={settings.subscription_prices?.[key]?.[cycle] ?? ''}
+                              onChange={(e) => {
+                                const val = parseFloat(e.target.value) || 0;
+                                setSettings(prev => ({
+                                  ...prev,
+                                  subscription_prices: {
+                                    ...(prev.subscription_prices || {}),
+                                    [key]: { ...(prev.subscription_prices?.[key] || {}), [cycle]: val },
+                                  },
+                                }));
+                              }}
+                              className="w-full p-2 border rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
               <button
                 onClick={saveSettings}
                 className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium"

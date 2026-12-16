@@ -15,6 +15,7 @@ const Customers = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [subscriptionFilter, setSubscriptionFilter] = useState('all');
   const [interestFilters, setInterestFilters] = useState(/** @type {string[]} */([]));
   const [interestExcludeFilters, setInterestExcludeFilters] = useState(/** @type {string[]} */([]));
   const [showInterestDropdown, setShowInterestDropdown] = useState(false);
@@ -132,6 +133,14 @@ const Customers = () => {
 
   const filteredCustomers = customers.filter((customer) => {
     if (categoryFilter !== 'all' && customer.category !== categoryFilter) return false;
+    if (subscriptionFilter !== 'all') {
+      const level = customer.service_level || 'none';
+      if (subscriptionFilter === 'subscribers') {
+        if (level === 'none') return false;
+      } else if (level !== subscriptionFilter) {
+        return false;
+      }
+    }
     if (interestFilters.length > 0) {
       const hasAny = (customer.interests || []).some(
         (i) => interestFilters.includes(String(i.id ?? i))
@@ -392,8 +401,8 @@ const Customers = () => {
   };
 
   const selectByInterest = () => {
-    if (interestFilters.length === 0) {
-      alert('אנא בחר תחום עניין מהרשימה');
+    if (interestFilters.length === 0 && subscriptionFilter === 'all') {
+      alert('אנא בחר תחום עניין או סוג מנוי');
       return;
     }
     setSelectedCustomers([...filteredCustomers]);
@@ -746,7 +755,29 @@ const Customers = () => {
               </div>
             </div>
 
-            {interestFilters.length > 0 && (
+            {/* Subscription filter */}
+            <div className="flex items-center gap-2">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">מנוי:</label>
+              <select
+                value={subscriptionFilter}
+                onChange={(e) => setSubscriptionFilter(e.target.value)}
+                className={`px-3 py-2 text-sm border rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white min-w-[150px] ${
+                  subscriptionFilter !== 'all'
+                    ? 'border-amber-500 ring-1 ring-amber-500'
+                    : 'border-gray-300 dark:border-gray-600'
+                }`}
+              >
+                <option value="all">כל הלקוחות</option>
+                <option value="subscribers">כל בעלי המנויים</option>
+                <option value="basic">בסיסי</option>
+                <option value="subscriber">פלוס</option>
+                <option value="premium">פרימיום</option>
+                <option value="vip">VIP</option>
+                <option value="none">ללא מנוי</option>
+              </select>
+            </div>
+
+            {(interestFilters.length > 0 || subscriptionFilter !== 'all') && (
               <button
                 onClick={selectByInterest}
                 className="px-3 py-2 text-sm bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800"

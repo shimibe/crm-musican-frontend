@@ -4,13 +4,14 @@ import { useAuth } from "../contexts/AuthContext";
 import api from "../utils/api";
 import {
 	Users, CheckSquare, Activity, TrendingUp, Wrench, Clock,
-	DollarSign, ArrowUp, ArrowDown, EyeOff, Eye, FolderOpen,
+	DollarSign, ArrowUp, ArrowDown, EyeOff, Eye, FolderOpen, Crown,
 } from "lucide-react";
 import ServiceLevelBadge from "../components/shared/ServiceLevelBadge";
 
 // ─── Section definitions ──────────────────────────────────────────────────────
 const SECTION_DEFS = [
 	{ id: 'stats',    label: 'סטטיסטיקות',      adminOnly: true },
+	{ id: 'subscriptions', label: 'מנויים',      adminOnly: true },
 	{ id: 'shifts',   label: 'משמרות החודש' },
 	{ id: 'projects', label: 'פרויקטים',         projectsOnly: true },
 	{ id: 'sales',    label: 'מכירות החודש',     nonFreelancer: true },
@@ -74,6 +75,7 @@ const Dashboard = () => {
 	);
 
 	const [stats, setStats] = useState(null);
+	const [subStats, setSubStats] = useState(null);
 	const [myTasks, setMyTasks] = useState([]);
 	const [myTasksCount, setMyTasksCount] = useState(0);
 	const [myRepairs, setMyRepairs] = useState([]);
@@ -170,8 +172,12 @@ const Dashboard = () => {
 				if (currentTotal !== null) setSalesStats({ currentTotal, currentCount, prevTotal, yearAgoTotal });
 
 				if (isAdmin) {
-					const statsRes = await api.get("/admin/stats");
-					setStats(statsRes.data);
+					const [statsRes, subRes] = await Promise.allSettled([
+						api.get("/admin/stats"),
+						api.get("/admin/subscription-stats"),
+					]);
+					if (statsRes.status === 'fulfilled') setStats(statsRes.value.data);
+					if (subRes.status === 'fulfilled') setSubStats(subRes.value.data);
 				}
 			}
 		} catch (error) {
@@ -329,6 +335,55 @@ const Dashboard = () => {
 							<p className="text-3xl font-bold text-slate-900 dark:text-white tabular-nums">{stats.actions_last_24h}</p>
 						</Link>
 					</div>
+				</div>
+			)}
+
+			{/* מנויים — Admin only */}
+			{isAdmin && subStats && !isHidden('subscriptions') && (
+				<div className={card}>
+					<SectionHeader
+						onHide={() => hideSection('subscriptions')}
+						icon={<Crown className="w-4 h-4" />}
+						title="מנויים"
+						link="/customers"
+						linkLabel="ללקוחות"
+					/>
+					<div className="p-5 grid grid-cols-2 gap-4">
+						<div>
+							<p className="text-3xl font-bold text-slate-900 dark:text-white tabular-nums">{subStats.total}</p>
+							<p className="text-xs text-slate-400 dark:text-slate-500 mt-1">מנויים פעילים</p>
+						</div>
+						<div>
+							<p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(subStats.monthly_revenue)}</p>
+							<p className="text-xs text-slate-400 dark:text-slate-500 mt-1">הכנסה חודשית משוערת</p>
+						</div>
+					</div>
+					<div className="border-t border-slate-100 dark:border-slate-700/50 divide-y divide-slate-100 dark:divide-slate-700/50">
+						{[
+							{ key: 'basic', label: 'בסיסי' },
+							{ key: 'subscriber', label: 'פלוס' },
+							{ key: 'premium', label: 'פרימיום' },
+							{ key: 'vip', label: 'VIP' },
+						].map(({ key, label }) => {
+							const l = subStats.levels?.[key] || { total: 0, monthly: 0, yearly: 0, monthly_revenue: 0 };
+							return (
+								<div key={key} className="px-5 py-3 flex items-center justify-between gap-4 text-sm">
+									<span className="font-medium text-slate-700 dark:text-slate-200 w-20">{label}</span>
+									<span className="flex-1 text-slate-500 dark:text-slate-400 tabular-nums">
+										{l.total} <span className="text-xs text-slate-400 dark:text-slate-500">({l.yearly} שנתי · {l.monthly} חודשי)</span>
+									</span>
+									<span className="font-semibold text-slate-800 dark:text-white tabular-nums">{formatCurrency(l.monthly_revenue)}</span>
+								</div>
+							);
+						})}
+					</div>
+					{!subStats.prices_configured && (
+						<div className="px-5 pb-4 pt-1">
+							<Link to="/admin" className="text-xs text-amber-600 dark:text-amber-400 hover:underline">
+								לא הוגדרו מחירי מנויים — הגדר אותם בדף הניהול ← הגדרות
+							</Link>
+						</div>
+					)}
 				</div>
 			)}
 

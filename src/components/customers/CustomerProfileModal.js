@@ -83,6 +83,7 @@ const CustomerProfileModal = ({ show, onClose, customer, defaultTab = 'summary' 
       category:      customer.category || 'musician',
       status:        customer.status || 'active',
       service_level: customer.service_level || 'none',
+      billing_cycle: customer.billing_cycle || 'yearly',
       notes:         customer.notes || '',
       interests:     (customer.interests || []).map(i => (typeof i === 'object' ? i.id : i)),
     });
@@ -126,6 +127,7 @@ const CustomerProfileModal = ({ show, onClose, customer, defaultTab = 'summary' 
           category:      c.category || 'musician',
           status:        c.status || 'active',
           service_level: c.service_level || 'none',
+      billing_cycle: c.billing_cycle || 'yearly',
           notes:         c.notes || '',
           interests:     (c.interests || []).map(i => (typeof i === 'object' ? i.id : i)),
         });
@@ -438,6 +440,17 @@ const CustomerProfileModal = ({ show, onClose, customer, defaultTab = 'summary' 
                       <option value="vip">VIP</option>
                     </select>
                   </div>
+
+                  {form.service_level && form.service_level !== 'none' && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">סוג מנוי</label>
+                      <select value={form.billing_cycle || 'yearly'} onChange={e => setForm(f => ({ ...f, billing_cycle: e.target.value }))}
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm">
+                        <option value="yearly">שנתי</option>
+                        <option value="monthly">חודשי</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
 
                 <div>
