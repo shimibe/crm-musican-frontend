@@ -14,7 +14,14 @@ const StudioBillingApp = () => {
 	const [percentDiscount, setPercentDiscount] = useState(localStorage.getItem("studioBilling_percentDiscount") || "");
 	const [shekelDiscount, setShekelDiscount] = useState(localStorage.getItem("studioBilling_shekelDiscount") || "");
 	const [additionalItems, setAdditionalItems] = useState(JSON.parse(localStorage.getItem("studioBilling_additionalItems") || "[]"));
-	const [hourlyRate, setHourlyRate] = useState(() => { const r = parseFloat(localStorage.getItem("studioBilling_hourlyRate")); return isNaN(r) ? 250 : r; });
+	// Hourly rate: the admin default (settings.studio_hourly_rate) unless the user typed a custom one.
+	// Only a manually edited rate is persisted (studioBilling_customHourlyRate).
+	const [defaultHourlyRate, setDefaultHourlyRate] = useState(250);
+	const [hourlyRate, setHourlyRate] = useState(() => {
+		localStorage.removeItem("studioBilling_hourlyRate"); // legacy key — was auto-saved and masked the admin default
+		const r = parseFloat(localStorage.getItem("studioBilling_customHourlyRate"));
+		return isNaN(r) ? 250 : r;
+	});
 
 	// Timer states
 	const [isTimerRunning, setIsTimerRunning] = useState(localStorage.getItem("studioBilling_isTimerRunning") === "true");
@@ -121,9 +128,9 @@ const StudioBillingApp = () => {
 			// Load default hourly rate from settings
 			try {
 				const settingsResponse = await api.get("/admin/settings");
-				const defaultRate = settingsResponse.data?.studio_hourly_rate || 250;
-				const savedRate = localStorage.getItem("studioBilling_hourlyRate");
-				if (!savedRate) {
+				const defaultRate = parseFloat(settingsResponse.data?.studio_hourly_rate) || 250;
+				setDefaultHourlyRate(defaultRate);
+				if (!localStorage.getItem("studioBilling_customHourlyRate")) {
 					setHourlyRate(defaultRate);
 				}
 			} catch (error) {
@@ -177,7 +184,7 @@ const StudioBillingApp = () => {
 				setDate(new Date().toISOString().split("T")[0]);
 				setPercentDiscount("");
 				setShekelDiscount("");
-				setHourlyRate(250);
+				setHourlyRate(defaultHourlyRate);
 				setAdditionalItems([]);
 				setIsTimerRunning(false);
 				setTimerStart(null);
@@ -194,7 +201,7 @@ const StudioBillingApp = () => {
 				localStorage.removeItem("studioBilling_date");
 				localStorage.removeItem("studioBilling_percentDiscount");
 				localStorage.removeItem("studioBilling_shekelDiscount");
-				localStorage.removeItem("studioBilling_hourlyRate");
+				localStorage.removeItem("studioBilling_customHourlyRate");
 				localStorage.removeItem("studioBilling_additionalItems");
 				localStorage.removeItem("studioBilling_isTimerRunning");
 				localStorage.removeItem("studioBilling_timerStart");
@@ -226,12 +233,11 @@ const StudioBillingApp = () => {
 		localStorage.setItem("studioBilling_date", date);
 		localStorage.setItem("studioBilling_percentDiscount", percentDiscount);
 		localStorage.setItem("studioBilling_shekelDiscount", shekelDiscount);
-		localStorage.setItem("studioBilling_hourlyRate", hourlyRate.toString());
 		localStorage.setItem("studioBilling_additionalItems", JSON.stringify(additionalItems));
 		localStorage.setItem("studioBilling_isTimerRunning", isTimerRunning.toString());
 		if (timerStart) localStorage.setItem("studioBilling_timerStart", timerStart.toString());
 		localStorage.setItem("studioBilling_elapsedTime", elapsedTime.toString());
-	}, [clientName, startTime, endTime, date, percentDiscount, shekelDiscount, hourlyRate, additionalItems, isTimerRunning, timerStart, elapsedTime]);
+	}, [clientName, startTime, endTime, date, percentDiscount, shekelDiscount, additionalItems, isTimerRunning, timerStart, elapsedTime]);
 
 	const formatTime = (time) => {
 		const hours = Math.floor(time / 3600000);
@@ -255,7 +261,13 @@ const StudioBillingApp = () => {
 
 	const updateHourlyRate = (value) => {
 		const rate = parseFloat(value);
-		setHourlyRate(isNaN(rate) ? 250 : rate);
+		if (isNaN(rate)) {
+			setHourlyRate(defaultHourlyRate);
+			localStorage.removeItem("studioBilling_customHourlyRate");
+		} else {
+			setHourlyRate(rate);
+			localStorage.setItem("studioBilling_customHourlyRate", rate.toString());
+		}
 	};
 
 	const startTimer = () => {
